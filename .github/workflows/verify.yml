@@ -1,0 +1,50 @@
+name: Verify Lean proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "3"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz" | sha256sum -c -
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd "$GITHUB_WORKSPACE"
+          "$HOME/.elan/bin/lean" --version
+      - name: Fetch Mathlib dependencies and build the modular proof
+        run: |
+          set -euo pipefail
+          mapfile -t imports < <(awk '/^import Mathlib\./ {print $2}' standalone/TriangleLean.lean)
+          lake exe cache get "${imports[@]}"
+          lake build
+      - name: Compare statements and audit the seven theorems
+        run: |
+          set -euo pipefail
+          lake env lean -j2 -t0 Audit.lean | tee "$RUNNER_TEMP/modular.txt"
+          lake env lean -j2 -t0 standalone/TriangleLean.lean | tee "$RUNNER_TEMP/standalone.txt"
+          diff -u "$RUNNER_TEMP/modular.txt" "$RUNNER_TEMP/standalone.txt"
+          for theorem in Tri.proportional_iff Tri.three_points Tri.general_bound Tri.jordan_bound Tri.exact_pair Tri.fixed_triangle Audit.checked; do
+            grep -Fx "'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/modular.txt"
+          done
+          grep -q '^Audit.checked ' "$RUNNER_TEMP/modular.txt"

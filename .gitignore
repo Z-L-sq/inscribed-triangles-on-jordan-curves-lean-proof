@@ -1,0 +1,16 @@
+.lake/
+*.olean
+*.ilean
+*.trace
+*.log
+*.aux
+*.pdf
+*.tex
+*.zip
+*.docx
+*.pptx
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

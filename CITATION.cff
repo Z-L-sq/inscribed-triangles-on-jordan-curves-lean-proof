@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "To cite this Lean proof, use the reference below and include the commit you checked."
+type: software
+title: "A Lean 4 Proof of the Sharp Two-Point Bound for Inscribed Triangles on Jordan Curves"
+authors:
+  - family-names: "ZLsq"
+    website: "https://github.com/Z-L-sq"
+repository-code: "https://github.com/Z-L-sq/inscribed-triangles-on-jordan-curves-lean-proof"
+version: "1.0.0"
+abstract: >-
+  For each nondegenerate triangle, at most two points of a Jordan curve
+  fail to occur as vertices of inscribed similar copies, allowing reflections.
+  The bound is attained for every prescribed shape. The Lean 4 formalization
+  includes a statement in terms of Euclidean distances and continuous
+  injections of the circle.
+keywords:
+  - inscribed triangles
+  - Jordan curves
+  - Meyerson's theorem
+  - geometric topology
+  - Lean 4
+  - Mathlib
+  - formal proof
